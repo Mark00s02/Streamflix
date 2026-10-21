@@ -11,7 +11,7 @@ export default function Footer() {
           <LogoMark size={22} /> Afterglow
         </Link>
         <p className="footer-note">
-          Made by <span className="footer-handle">@Mark00s</span>. Title data from TMDB.
+          Formerly StreamFlix. Made by <span className="footer-handle">@Mark00s</span>. Title data from TMDB.
         </p>
       </div>
     </footer>
