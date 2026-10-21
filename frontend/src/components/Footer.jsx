@@ -8,7 +8,7 @@ export default function Footer() {
     <footer className="site-footer">
       <div className="footer-inner">
         <Link to="/" className="footer-logo">
-          <LogoMark size={22} /> StreamFlix
+          <LogoMark size={22} /> Afterglow
         </Link>
         <p className="footer-note">
           Made by <span className="footer-handle">@Mark00s</span>. Title data from TMDB.

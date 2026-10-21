@@ -308,7 +308,7 @@ export default function Watch() {
       // Build a minimal page inside the popup
       popup.document.open();
       popup.document.write(`<!DOCTYPE html><html><head>
-        <title>StreamFlix mini player</title>
+        <title>Afterglow mini player</title>
         <style>
           *{margin:0;padding:0;box-sizing:border-box}
           html,body{background:#000;width:100%;height:100%;overflow:hidden}
@@ -322,7 +322,7 @@ export default function Watch() {
         </style>
       </head><body>
         <div id="bar">
-          <span>${(currentLabel || 'StreamFlix').replace(/"/g, '&quot;')}</span>
+          <span>${(currentLabel || 'Afterglow').replace(/"/g, '&quot;')}</span>
           <span style="color:#667eea;font-size:10px">PiP</span>
         </div>
         <iframe src="${currentEmbedUrl}" allowfullscreen

@@ -72,9 +72,9 @@ export default function Header() {
   return (
     <header className={`site-header ${scrolled || menuOpen || searchOpen ? 'is-solid' : ''}`}>
       <div className="header-container">
-        <Link to="/" className="logo" aria-label="StreamFlix home">
+        <Link to="/" className="logo" aria-label="Afterglow home">
           <LogoMark size={30} />
-          <span className="logo-word">StreamFlix</span>
+          <span className="logo-word">Afterglow</span>
         </Link>
 
         <nav className={`nav ${menuOpen ? 'nav-open' : ''}`} aria-label="Main">

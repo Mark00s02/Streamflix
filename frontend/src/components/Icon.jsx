@@ -48,7 +48,7 @@ export default function Icon({ name, size = 18, className = '', title, ...rest }
   );
 }
 
-// The StreamFlix mark: a projector-beam play triangle inside a rounded frame.
+// The Afterglow mark: a projector-beam play triangle inside a rounded frame.
 export function LogoMark({ size = 28 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
