@@ -25,6 +25,14 @@ const DRAMA_SITES = [
 // itself, so let VidLink wait for the user's first click — it then plays with sound.
 const VIDLINK_PARAMS = 'autoplay=false';
 
+// VidLink only streams properly to browsers that can decode HEVC through MediaSource
+// (its "dash-hevc" mode). Everywhere else (e.g. Edge, Firefox) it hands out .mp4
+// links its own server refuses (HTTP 428), so the player spins forever.
+const VIDLINK_OK = typeof MediaSource !== 'undefined'
+  && MediaSource.isTypeSupported('audio/mp4; codecs="mp4a.40.2"')
+  && ['L90', 'L93', 'L120', 'L150'].some((l) => MediaSource.isTypeSupported(`video/mp4; codecs="hev1.1.6.${l}.90"`));
+const sourceHint = (s) => (s.id === 'vidlink' && !VIDLINK_OK ? 'Not in this browser' : s.hint);
+
 function getEmbedUrl(source, mediaType, id, season, episode) {
   const s = season  || 1;
   const e = episode || 1;
@@ -109,7 +117,7 @@ export default function Watch() {
   const [episodes,        setEpisodes]        = useState([]);
   const [epLoading,       setEpLoading]       = useState(false);
   const [seasons,         setSeasons]         = useState([]);
-  const [source,          setSource]          = useState('vidlink');
+  const [source,          setSource]          = useState(VIDLINK_OK ? 'vidlink' : '2embed');
   // Anime only: sub or dub through VidLink's anime player (needs a MyAnimeList id)
   const [audio, setAudio] = useState(() => {
     try { return localStorage.getItem('sf_anime_audio') === 'dub' ? 'dub' : 'sub'; } catch { return 'sub'; }
@@ -620,10 +628,10 @@ export default function Watch() {
               <button key={s.id}
                 className={`source-btn ${source === s.id ? 'active' : ''}`}
                 onClick={() => handleSourceChange(s.id)}
-                title={s.hint}
+                title={sourceHint(s)}
               >
                 {s.label}
-                {s.hint && <span className="source-hint">{s.hint}</span>}
+                {sourceHint(s) && <span className="source-hint">{sourceHint(s)}</span>}
               </button>
             ))}
           </div>
