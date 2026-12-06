@@ -10,11 +10,7 @@ import '../styles/Watch.css';
 const SOURCES = [
   { id: 'vidlink',      label: 'VidLink',    hint: 'Recommended' },
   { id: '2embed',       label: '2Embed',     hint: '' },
-  { id: 'autoembed',    label: 'AutoEmbed',  hint: '' },
   { id: 'multiembed',   label: 'MultiEmbed', hint: '' },
-  { id: 'smashystream', label: 'Smashy',     hint: '' },
-  { id: 'moviesapi',    label: 'MoviesAPI',  hint: '' },
-  { id: 'vidsrc',       label: 'VidSrc',     hint: '' },
 ];
 
 // Drama sites — these block iframe embedding so we open them as popup windows
@@ -36,22 +32,14 @@ function getEmbedUrl(source, mediaType, id, season, episode) {
     switch (source) {
       case 'vidlink':      return `https://vidlink.pro/movie/${id}?${VIDLINK_PARAMS}`;
       case '2embed':       return `https://www.2embed.cc/embed/${id}`;
-      case 'autoembed':    return `https://player.autoembed.cc/embed/movie/${id}`;
       case 'multiembed':   return `https://multiembed.mov/?video_id=${id}&tmdb=1`;
-      case 'smashystream': return `https://player.smashy.stream/movie/${id}`;
-      case 'moviesapi':    return `https://moviesapi.club/movie/${id}`;
-      case 'vidsrc':       return `https://vidsrc.xyz/embed/movie/${id}?ds_lang=en`;
       default:             return `https://vidlink.pro/movie/${id}?${VIDLINK_PARAMS}`;
     }
   } else {
     switch (source) {
       case 'vidlink':      return `https://vidlink.pro/tv/${id}/${s}/${e}?${VIDLINK_PARAMS}`;
       case '2embed':       return `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`;
-      case 'autoembed':    return `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`;
       case 'multiembed':   return `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}`;
-      case 'smashystream': return `https://player.smashy.stream/tv/${id}?s=${s}&e=${e}`;
-      case 'moviesapi':    return `https://moviesapi.club/tv/${id}-${s}-${e}`;
-      case 'vidsrc':       return `https://vidsrc.xyz/embed/tv/${id}/${s}/${e}?ds_lang=en`;
       default:             return `https://vidlink.pro/tv/${id}/${s}/${e}?${VIDLINK_PARAMS}`;
     }
   }
@@ -388,6 +376,23 @@ export default function Watch() {
     });
     return () => { cancelled = true; };
   }, [isAnime, id, selectedSeason, selectedEpisode]);
+
+  // VidLink posts MEDIA_DATA to us once it has the title; silence means it doesn't
+  // have it (e.g. Interstellar), so fall back to 2Embed instead of a dead player.
+  useEffect(() => {
+    if (!playerReady || source !== 'vidlink' || isAnime) return;
+    let found = false;
+    const onMsg = (e) => {
+      if (e.origin === 'https://vidlink.pro' && e.data?.type === 'MEDIA_DATA') found = true;
+    };
+    window.addEventListener('message', onMsg);
+    const t = setTimeout(() => {
+      if (found) return;
+      setSource('2embed');
+      addToast("VidLink doesn't have this title, switched to 2Embed", 'warning');
+    }, 10000);
+    return () => { window.removeEventListener('message', onMsg); clearTimeout(t); };
+  }, [playerReady, source, isAnime, id, selectedSeason, selectedEpisode, addToast]);
 
   const chooseAudio = (value) => {
     setAudio(value);
